@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Phase 01 operating map for the Zero-Blueprint Operational Digital Twin.">
+    <title>Operating Map · Zero-Blueprint</title>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <div><strong>Zero-Blueprint</strong><span>Digital Twin</span></div>
+        </div>
+        <div class="header-controls">
+          <span class="system-status"><i aria-hidden="true"></i>System ready</span>
+          <div class="segmented mode-switch" role="group" aria-label="Operating mode">
+            <button type="button" data-mode="live" aria-pressed="true">Live</button>
+            <button type="button" data-mode="simulation" aria-pressed="false">Simulation</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard" data-mode="live">
+      <div class="page-heading">
+        <div class="eyebrow">Digital Twin Foundation <span></span> Phase 01</div>
+        <h1>Operating Map</h1>
+        <p id="session-status" aria-live="polite">Live session · Waiting for external coordinates</p>
+      </div>
+
+      <div class="workspace-layout">
+        <section class="panel inventory" aria-label="Workspace inventory">
+          <div class="inventory-section">
+            <div class="inventory-heading">
+              <h2>Workers</h2><span class="count" id="worker-count" aria-label="Workers positioned">0 / 3</span>
+            </div>
+            <ul id="workers" class="inventory-list"></ul>
+          </div>
+          <div class="inventory-section">
+            <div class="inventory-heading">
+              <h2>Task assets</h2><span class="count" id="asset-count" aria-label="Task assets positioned">0 / 4</span>
+            </div>
+            <ul id="assets" class="inventory-list"></ul>
+          </div>
+        </section>
+
+        <section class="panel workspace" aria-labelledby="workspace-heading">
+          <div class="workspace-heading">
+            <h2 id="workspace-heading">Workspace</h2>
+            <div class="segmented view-switch" role="group" aria-label="Camera view">
+              <button type="button" data-view="orbit" aria-pressed="true">Orbit</button>
+              <button type="button" data-view="top" aria-pressed="false">Top</button>
+            </div>
+          </div>
+          <div class="viewport" id="viewport">
+            <div id="map-labels" class="map-labels" aria-hidden="true"></div>
+            <div class="viewport-mode" id="map-mode">Live</div>
+            <p id="map-status" class="map-status" role="status" hidden></p>
+            <div class="zoom-tools" role="group" aria-label="Camera controls">
+              <button type="button" data-camera="in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" data-camera="out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" data-camera="reset" class="reset-button" aria-label="Reset camera" title="Reset camera"><span aria-hidden="true"></span></button>
+            </div>
+            <p class="map-help" id="map-help">Drag to orbit <b>·</b> Right drag to pan <b>·</b> Scroll to zoom</p>
+          </div>
+          <div class="workspace-footer" id="map-options">
+            <label class="map-option">Area
+              <select id="grid-size" aria-label="Grid area">
+                <option value="10">10 × 10 m</option><option value="20" selected>20 × 20 m</option>
+                <option value="40">40 × 40 m</option><option value="80">80 × 80 m</option>
+              </select>
+            </label>
+            <label class="map-option">Spacing
+              <select id="grid-step" aria-label="Grid spacing">
+                <option value="0.5">0.5 m</option><option value="1" selected>1 m</option>
+                <option value="2">2 m</option><option value="5">5 m</option>
+              </select>
+            </label>
+            <label class="trail-option"><input type="checkbox" id="show-trails" checked> Trajectories</label>
+          </div>
+        </section>
+
+        <aside class="side-panels" aria-label="Evaluation and controls">
+          <section class="panel evaluation" aria-labelledby="evaluation-heading">
+            <div class="side-heading"><h2 id="evaluation-heading">Evaluation</h2><span class="pending">Pending</span></div>
+            <dl class="metric-list">
+              <div><dt>Placement error</dt><dd>—</dd></div>
+              <div><dt>Relocation error</dt><dd>—</dd></div>
+              <div><dt>Adaptation time</dt><dd>—</dd></div>
+            </dl>
+            <p class="side-note">Metrics will populate during experimental validation.</p>
+          </section>
+
+          <section class="panel reference" id="reference" aria-labelledby="reference-heading">
+            <h2 id="reference-heading">Coordinate frame</h2>
+            <dl class="axis-list">
+              <div><dt><span class="axis-key key-x" aria-hidden="true"></span>Physical X</dt><dd>Scene X</dd></div>
+              <div><dt><span class="axis-key key-y" aria-hidden="true"></span>Physical Y</dt><dd>Scene Z</dd></div>
+            </dl>
+            <p class="side-note">Origin (0, 0) · Units in meters</p>
+          </section>
+
+          <section class="panel simulation" id="simulation" aria-labelledby="simulation-heading" hidden>
+            <h2 id="simulation-heading">Simulation controls</h2>
+            <p class="side-note">Enter test coordinates manually.</p>
+            <form id="simulation-form">
+              <label class="field">Entity<select id="sim-entity"></select></label>
+              <div class="coordinate-fields">
+                <label class="field">X (m)<input id="sim-x" type="number" step="any" required placeholder="0.0"></label>
+                <label class="field">Y (m)<input id="sim-y" type="number" step="any" required placeholder="0.0"></label>
+              </div>
+              <button class="submit-button" id="sim-action" type="submit">Place worker</button>
+              <p class="sim-feedback" id="sim-feedback" role="status" hidden></p>
+            </form>
+          </section>
+        </aside>
+
+        <section class="panel event-panel" aria-labelledby="events-heading">
+          <div class="event-heading">
+            <h2 id="events-heading">Event log</h2>
+            <span class="event-count" id="event-count">1 event</span>
+          </div>
+          <div class="event-scroll" tabindex="0" role="region" aria-label="System events">
+            <table>
+              <thead><tr><th scope="col">Time</th><th scope="col">Source</th><th scope="col">Event</th><th scope="col">Details</th></tr></thead>
+              <tbody id="events"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
