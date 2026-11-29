@@ -104,7 +104,7 @@ npm run dev
 
 Open the local address printed by Vite. `npm test` runs the state and coordinate tests. `npm run build` checks TypeScript and produces `dist/`. `npm run preview` serves that production build locally.
 
-The GitHub Pages workflow tests and publishes this build on pushes to `main`. It reads the Pages URL path from GitHub so scripts, styles, and fonts load under the repository URL.
+For the GitHub Pages project URL, build with `npm run build -- --base=/Data-Driven-DigitalTwin/`. The publishing branch is `gh-pages`, with the contents of `dist/` at its root alongside an empty `.nojekyll` file. Rebuild and update that branch when publishing new changes.
 
 The Live workspace starts with three registered workers awaiting a position and four undiscovered task assets. **Orbit** supports left drag to rotate, right drag to pan and scroll to zoom. **Top** locks the camera overhead and supports left drag to pan. Use **Area** and **Spacing** to adjust the grid, and **Trajectories** to show or hide worker paths. The default area is 20 × 20 m with 1 m spacing, centered on the origin.
 
