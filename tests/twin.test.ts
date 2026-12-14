@@ -27,9 +27,9 @@ test('live starts with three unpositioned workers and four undiscovered assets',
   ])
 })
 
-test('physical XY maps onto scene XZ and preserves signed metric coordinates', () => {
-  assert.deepEqual(toWorld({ x: -2.5, y: 7.25 }), [-2.5, 0, 7.25])
-  assert.deepEqual(toWorld({ x: 3, y: -5 }, 0.03), [3, 0.03, -5])
+test('physical +Y maps to scene −Z while preserving meter units and elevation', () => {
+  assert.deepEqual(toWorld({ x: -2.5, y: 7.25 }), [-2.5, 0, -7.25])
+  assert.deepEqual(toWorld({ x: 3, y: -5 }, 0.03), [3, 0.03, 5])
 })
 
 test('external coordinates place and move independent workers and record trajectories', () => {

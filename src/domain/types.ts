@@ -18,10 +18,36 @@ export interface PositionInput {
 
 export type PositionSample = PositionInput
 
+export type BlePositioningModel = 'model_a' | 'model_b'
+export type PositioningModel = BlePositioningModel | 'model_f'
+
+export interface BlePositionObservation extends PositionSample {
+  readonly model: BlePositioningModel
+  readonly streamId?: string
+  readonly evaluationTimestampMs: number
+  readonly valid: true
+  readonly freshUntilMs: number
+  readonly observationAgesMs: Readonly<Record<string, number>>
+  readonly observationWindowMs: number
+  readonly outsideWorkspace: boolean
+  readonly onWorkspaceBoundary: boolean | null
+  readonly rangeRmseM: number | null
+  readonly rangeResidualsM: Readonly<Record<string, number>>
+}
+
+export interface FusedPositionObservation extends PositionSample {
+  readonly streamId: string
+  readonly updatedAtMs: number
+  readonly onWorkspaceBoundary: boolean
+}
+
 export interface WorkerState {
   readonly id: WorkerId
   readonly position: PositionSample | null
   readonly trajectory: readonly PositionSample[]
+  readonly bleObservation: BlePositionObservation | null
+  readonly fusedObservation: FusedPositionObservation | null
+  readonly motionState: 'UNKNOWN' | null
 }
 
 export interface AssetPositionChange {
@@ -44,6 +70,8 @@ export type TwinEvent = Readonly<{
 } & (
   | { type: 'system.ready' }
   | { type: 'worker.placed' | 'worker.moved'; workerId: WorkerId; previous: PositionSample | null; current: PositionSample }
+  | { type: 'worker.position_observed'; workerId: WorkerId; current: BlePositionObservation }
+  | { type: 'worker.position_fused'; workerId: WorkerId; current: FusedPositionObservation }
   | { type: 'asset.placed' | 'asset.moved'; taskId: TaskId; assetId: AssetId; previous: PositionSample | null; current: PositionSample }
 )>
 
@@ -55,6 +83,12 @@ export interface TwinSnapshot {
   readonly events: readonly TwinEvent[]
 }
 
+export type WorkerEvent = Exclude<TwinEvent, { type: 'asset.placed' | 'asset.moved' }>
+
+export type WorkerSnapshot = Pick<TwinSnapshot, 'runId' | 'mode' | 'workers'> & {
+  readonly events: readonly WorkerEvent[]
+}
+
 export type WriteResult =
   | { readonly ok: true; readonly changed: boolean }
   | { readonly ok: false; readonly reason: 'unknown-id' | 'invalid-input' | 'already-placed' | 'unplaced' | 'stale' }
@@ -64,6 +98,8 @@ export interface TwinSession {
   getAsset(taskId: TaskId): AssetState | undefined
   subscribe(listener: () => void): () => void
   updateWorker(workerId: WorkerId, input: PositionInput): WriteResult
+  observeBlePosition(workerId: WorkerId, input: BlePositionObservation): WriteResult
+  observeFusedPosition(workerId: WorkerId, input: FusedPositionObservation): WriteResult
   createAsset(taskId: TaskId, input: PositionInput): WriteResult
   updateAsset(taskId: TaskId, input: PositionInput): WriteResult
 }

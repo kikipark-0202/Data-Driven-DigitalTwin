@@ -3,12 +3,15 @@ import { resolve } from 'node:path'
 import { defineConfig, normalizePath } from 'vite'
 import { parse } from 'yaml'
 
+const tokenFile = 'DESIGN.md'
+
 const prefixes = {
   colors: 'color',
   typography: 'type',
-  rounded: 'radius',
+  radius: 'radius',
   spacing: 'space',
-  components: 'component',
+  motion: 'motion',
+  breakpoints: 'breakpoint',
 }
 
 function cssName(path) {
@@ -19,48 +22,50 @@ function cssName(path) {
 
 function compileDesign(source) {
   const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(source)
-  if (!frontMatter) throw new Error('DESIGN.md must start with a YAML token block')
+  if (!frontMatter) throw new Error(`${tokenFile} must start with YAML front matter`)
   const design = parse(frontMatter[1])
   const values = new Map()
 
   function collect(path, value) {
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => collect(`${path}.${index + 1}`,
+        path === 'spacing.scale' && typeof item === 'number' ? `${item}px` : item))
+    } else if (value && typeof value === 'object') {
       for (const [key, child] of Object.entries(value)) collect(`${path}.${key}`, child)
     } else if (typeof value === 'string' || typeof value === 'number') {
       values.set(path, String(value))
     } else {
-      throw new Error(`DESIGN.md has an invalid value at ${path}`)
+      throw new Error(`${tokenFile} has an invalid value at ${path}`)
     }
   }
 
   for (const section of Object.keys(prefixes)) {
     const group = design?.[section]
-    if (!group || typeof group !== 'object' || Array.isArray(group)) {
-      throw new Error(`DESIGN.md is missing the ${section} token group`)
+    if (!group || typeof group !== 'object' || Array.isArray(group) !== (section === 'breakpoints')) {
+      throw new Error(`${tokenFile} is missing the ${section} token group`)
     }
-    for (const [key, value] of Object.entries(group)) collect(`${section}.${key}`, value)
+    collect(section, group)
   }
 
   const fontParts = ['fontWeight', 'fontSize', 'lineHeight', 'fontFamily']
   for (const [role, typography] of Object.entries(design.typography)) {
     const path = `typography.${role}`
     if (fontParts.some((key) => typography[key] == null)) {
-      throw new Error(`DESIGN.md is missing a font property at ${path}`)
+      throw new Error(`${tokenFile} is missing a font property at ${path}`)
     }
     const [weight, size, leading, family] = fontParts.map((key) => `{${path}.${key}}`)
     values.set(path, `${weight} ${size}/${leading} ${family}`)
   }
 
   const declarations = Array.from(values, ([path, value]) => {
-    if (path.endsWith('.fontFamily')) value = value.replace("'CursorGothic'", "'CursorGothic', 'Inter Variable'")
     const cssValue = value.replace(/\{([\w.-]+)\}/g, (_, target) => {
-      if (!values.has(target)) throw new Error(`DESIGN.md token ${path} refers to missing token ${target}`)
+      if (!values.has(target)) throw new Error(`${tokenFile} token ${path} refers to missing token ${target}`)
       return `var(${cssName(target)})`
     })
     return `  ${cssName(path)}: ${cssValue};`
   })
 
-  return { css: `:root {\n${declarations.join('\n')}\n}\n`, themeColor: design.colors.canvas }
+  return { css: `:root {\n${declarations.join('\n')}\n}\n`, themeColor: design.colors.background }
 }
 
 let root
@@ -74,17 +79,17 @@ export default defineConfig({
     },
     async transform(css, id) {
       if (id.replace(/\?direct$/, '') !== normalizePath(resolve(root, 'src/styles.css'))) return
-      const designFile = resolve(root, 'DESIGN.md')
+      const designFile = resolve(root, tokenFile)
       this.addWatchFile(designFile)
       const design = compileDesign(await readFile(designFile, 'utf8'))
       return `${design.css}\n${css}`
     },
     async transformIndexHtml() {
-      const design = compileDesign(await readFile(resolve(root, 'DESIGN.md'), 'utf8'))
+      const design = compileDesign(await readFile(resolve(root, tokenFile), 'utf8'))
       return [{ tag: 'meta', attrs: { name: 'theme-color', content: design.themeColor }, injectTo: 'head' }]
     },
     handleHotUpdate({ file, server }) {
-      if (file !== normalizePath(resolve(root, 'DESIGN.md'))) return
+      if (normalizePath(file) !== normalizePath(resolve(root, tokenFile))) return
       const stylesheet = normalizePath(resolve(root, 'src/styles.css'))
       for (const module of server.moduleGraph.getModulesByFile(stylesheet) ?? []) {
         server.moduleGraph.invalidateModule(module)

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "worker_id": "WORKER_A",
+  "status": "wide_range_stationary_pilot",
+  "sensor_configuration": {
+    "profile": "MPU6050",
+    "axes": [
+      "X",
+      "Y",
+      "Z"
+    ],
+    "accel_config": 16,
+    "gyro_config": 16,
+    "accel_full_scale_g": 8,
+    "gyro_full_scale_dps": 1000,
+    "accel_counts_per_g": 4096,
+    "gyro_counts_per_dps": 32.8
+  },
+  "gyro_bias_xyz_counts": [
+    -331.52934059286144,
+    53.12825166364186,
+    -2.2734422262552934
+  ],
+  "gyro_bias_xyz_dps": [
+    -10.107601847343338,
+    1.6197637702329837,
+    -0.06931226299558822
+  ],
+  "provenance": {
+    "source_stream": {
+      "worker_id": "WORKER_A",
+      "boot_id": "19fe19d19c4a",
+      "session_id": "19fe19d19c4a"
+    },
+    "sample_count": 1653,
+    "capture": "captures/step-06-b1-stationary-20261214T180407+0900.jsonl",
+    "sha256": "9816ed47fa9a8b37e62b5a97e8ce1501e395c377bc8f6b1cab8a075918bdb221",
+    "requested_stationary_seconds": 20
+  }
+}

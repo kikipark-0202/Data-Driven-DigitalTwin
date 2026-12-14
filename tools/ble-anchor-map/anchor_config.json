@@ -1,0 +1,38 @@
+{
+  "DT_ANCHOR_01": {
+    "x_m": 0,
+    "y_m": 0,
+    "height_m": 0,
+    "reference_rssi_dbm": null,
+    "path_loss_exponent": null,
+    "reference_distance_m": null,
+    "calibration_status": "unconfigured"
+  },
+  "DT_ANCHOR_02": {
+    "x_m": 0,
+    "y_m": 2,
+    "height_m": 0,
+    "reference_rssi_dbm": null,
+    "path_loss_exponent": null,
+    "reference_distance_m": null,
+    "calibration_status": "unconfigured"
+  },
+  "DT_ANCHOR_03": {
+    "x_m": 8,
+    "y_m": 0,
+    "height_m": 0,
+    "reference_rssi_dbm": -78.01182715580585,
+    "path_loss_exponent": 2.17008288941023,
+    "reference_distance_m": 1,
+    "calibration_status": "measured"
+  },
+  "DT_ANCHOR_04": {
+    "x_m": 8,
+    "y_m": 2,
+    "height_m": 0,
+    "reference_rssi_dbm": null,
+    "path_loss_exponent": null,
+    "reference_distance_m": null,
+    "calibration_status": "unconfigured"
+  }
+}

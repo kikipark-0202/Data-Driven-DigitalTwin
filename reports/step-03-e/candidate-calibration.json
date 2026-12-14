@@ -1,0 +1,443 @@
+{
+  "purpose": "Standalone preliminary calibration candidates",
+  "captures": [
+    "calibration-R-P05.jsonl",
+    "calibration-R-P04.jsonl",
+    "calibration-P06.jsonl",
+    "calibration-P07.jsonl"
+  ],
+  "comparison_baseline": "reports/step-03-d/candidate-calibration.json",
+  "wearable_orientation": "USB port facing +X",
+  "anchor_coordinates_m": {
+    "DT_ANCHOR_01": [
+      0,
+      0,
+      0
+    ],
+    "DT_ANCHOR_02": [
+      0,
+      2,
+      0
+    ],
+    "DT_ANCHOR_03": [
+      8,
+      0,
+      0
+    ],
+    "DT_ANCHOR_04": [
+      8,
+      2,
+      0
+    ]
+  },
+  "acceptance_criteria": {
+    "reference_distance_m": 1.0,
+    "min_samples_per_point": 5,
+    "min_distinct_distances_per_anchor": 3,
+    "max_rmse_db": 4.0,
+    "min_r_squared": 0.8
+  },
+  "anchors": {
+    "DT_ANCHOR_01": {
+      "point_observations": [
+        {
+          "point_id": "R-P05",
+          "wearable_xyz_m": [
+            0.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 1.118033988749895,
+          "sample_count": 39,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -75,
+          "rssi_stddev_db": 2.480150620126834,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "R-P04",
+          "wearable_xyz_m": [
+            6.0,
+            1.35,
+            0.0
+          ],
+          "true_distance_m": 6.15,
+          "sample_count": 19,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -93,
+          "rssi_stddev_db": 1.9224740395512596,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P06",
+          "wearable_xyz_m": [
+            4.0,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 4.123105625617661,
+          "sample_count": 37,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -94,
+          "rssi_stddev_db": 2.01868151898091,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P07",
+          "wearable_xyz_m": [
+            7.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 7.566372975210778,
+          "sample_count": 34,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -93.5,
+          "rssi_stddev_db": 5.878523709080152,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        }
+      ],
+      "eligible_distances_m": [
+        1.118033988749895,
+        4.123105625617661,
+        6.15,
+        7.566372975210778
+      ],
+      "comparison_with_step_03d": {
+        "preliminary_calibration_passed": true,
+        "previous_estimates": {
+          "reference_rssi_dbm": -74.457750299479,
+          "path_loss_exponent": 2.6592287515021797,
+          "reference_distance_m": 1.0,
+          "rmse_db": 2.353370611638809,
+          "r_squared": 0.9273393890356749,
+          "point_count": 3,
+          "distinct_distance_count": 3
+        },
+        "new_minus_previous": {
+          "reference_rssi_dbm": -0.7102716468576062,
+          "path_loss_exponent": -0.3075552168397384,
+          "rmse_db": 0.23173432789776616,
+          "r_squared": -0.031275506435103795
+        }
+      },
+      "preliminary_calibration_passed": true,
+      "failure_reason": null,
+      "accepted_fit": {
+        "reference_rssi_dbm": -75.16802194633661,
+        "path_loss_exponent": 2.3516735346624413,
+        "reference_distance_m": 1.0,
+        "rmse_db": 2.585104939536575,
+        "r_squared": 0.8960638826005711,
+        "point_count": 4,
+        "distinct_distance_count": 4
+      },
+      "unconstrained_diagnostic_fit": null
+    },
+    "DT_ANCHOR_02": {
+      "point_observations": [
+        {
+          "point_id": "R-P05",
+          "wearable_xyz_m": [
+            0.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 1.118033988749895,
+          "sample_count": 42,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -75.0,
+          "rssi_stddev_db": 2.484446390565878,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "R-P04",
+          "wearable_xyz_m": [
+            6.0,
+            1.35,
+            0.0
+          ],
+          "true_distance_m": 6.035105632878351,
+          "sample_count": 44,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -90.0,
+          "rssi_stddev_db": 4.87274640272664,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P06",
+          "wearable_xyz_m": [
+            4.0,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 4.123105625617661,
+          "sample_count": 34,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -89.0,
+          "rssi_stddev_db": 1.1745974392893195,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P07",
+          "wearable_xyz_m": [
+            7.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 7.566372975210778,
+          "sample_count": 39,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -91,
+          "rssi_stddev_db": 3.787898908055998,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        }
+      ],
+      "eligible_distances_m": [
+        1.118033988749895,
+        4.123105625617661,
+        6.035105632878351,
+        7.566372975210778
+      ],
+      "comparison_with_step_03d": {
+        "preliminary_calibration_passed": true,
+        "previous_estimates": {
+          "reference_rssi_dbm": -74.28207212849838,
+          "path_loss_exponent": 2.1569200154800714,
+          "reference_distance_m": 1.0,
+          "rmse_db": 1.0739474840543832,
+          "r_squared": 0.9754022066669179,
+          "point_count": 3,
+          "distinct_distance_count": 3
+        },
+        "new_minus_previous": {
+          "reference_rssi_dbm": -0.37793628085125874,
+          "path_loss_exponent": -0.16144278817562796,
+          "rmse_db": 0.16524727859523436,
+          "r_squared": -0.011375352430390673
+        }
+      },
+      "preliminary_calibration_passed": true,
+      "failure_reason": null,
+      "accepted_fit": {
+        "reference_rssi_dbm": -74.66000840934964,
+        "path_loss_exponent": 1.9954772273044434,
+        "reference_distance_m": 1.0,
+        "rmse_db": 1.2391947626496176,
+        "r_squared": 0.9640268542365272,
+        "point_count": 4,
+        "distinct_distance_count": 4
+      },
+      "unconstrained_diagnostic_fit": null
+    },
+    "DT_ANCHOR_03": {
+      "point_observations": [
+        {
+          "point_id": "R-P05",
+          "wearable_xyz_m": [
+            0.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 7.566372975210778,
+          "sample_count": 49,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -88,
+          "rssi_stddev_db": 2.379046856532723,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "R-P04",
+          "wearable_xyz_m": [
+            6.0,
+            1.35,
+            0.0
+          ],
+          "true_distance_m": 2.412985702402731,
+          "sample_count": 37,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -87,
+          "rssi_stddev_db": 2.9688067996779135,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P06",
+          "wearable_xyz_m": [
+            4.0,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 4.123105625617661,
+          "sample_count": 34,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -86.0,
+          "rssi_stddev_db": 3.2590201167240624,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P07",
+          "wearable_xyz_m": [
+            7.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 1.118033988749895,
+          "sample_count": 43,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -83,
+          "rssi_stddev_db": 3.8475949255299025,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        }
+      ],
+      "eligible_distances_m": [
+        1.118033988749895,
+        2.412985702402731,
+        4.123105625617661,
+        7.566372975210778
+      ],
+      "comparison_with_step_03d": {
+        "preliminary_calibration_passed": false,
+        "previous_estimates": {
+          "reference_rssi_dbm": -85.66268049023282,
+          "path_loss_exponent": 0.21378106110108153,
+          "reference_distance_m": 1.0,
+          "rmse_db": 0.691938781488808,
+          "r_squared": 0.2818310840076754
+        },
+        "new_minus_previous": {
+          "reference_rssi_dbm": 2.2359681059055987,
+          "path_loss_exponent": 0.3208941786809676,
+          "rmse_db": 0.220943320132845,
+          "r_squared": 0.48006784986056283
+        }
+      },
+      "preliminary_calibration_passed": false,
+      "failure_reason": "Poor fit: RMSE exceeds its limit or R\u00b2 is below its limit",
+      "accepted_fit": null,
+      "unconstrained_diagnostic_fit": {
+        "reference_rssi_dbm": -83.42671238432725,
+        "path_loss_exponent": 0.5346752397820496,
+        "reference_distance_m": 1.0,
+        "rmse_db": 0.9128821016216563,
+        "r_squared": 0.7618989338682365
+      }
+    },
+    "DT_ANCHOR_04": {
+      "point_observations": [
+        {
+          "point_id": "R-P05",
+          "wearable_xyz_m": [
+            0.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 7.566372975210778,
+          "sample_count": 34,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -96.0,
+          "rssi_stddev_db": 3.0550504633038935,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "R-P04",
+          "wearable_xyz_m": [
+            6.0,
+            1.35,
+            0.0
+          ],
+          "true_distance_m": 2.102974084481309,
+          "sample_count": 20,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -90.0,
+          "rssi_stddev_db": 3.560011827301465,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P06",
+          "wearable_xyz_m": [
+            4.0,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 4.123105625617661,
+          "sample_count": 28,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -90.0,
+          "rssi_stddev_db": 1.1700630833624395,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        },
+        {
+          "point_id": "P07",
+          "wearable_xyz_m": [
+            7.5,
+            1.0,
+            0.0
+          ],
+          "true_distance_m": 1.118033988749895,
+          "sample_count": 35,
+          "excluded_sample_count": 0,
+          "median_rssi_dbm": -81,
+          "rssi_stddev_db": 4.024504771454767,
+          "eligible_for_fit": true,
+          "exclusion_reason": null
+        }
+      ],
+      "eligible_distances_m": [
+        1.118033988749895,
+        2.102974084481309,
+        4.123105625617661,
+        7.566372975210778
+      ],
+      "comparison_with_step_03d": {
+        "preliminary_calibration_passed": false,
+        "previous_estimates": {
+          "reference_rssi_dbm": -85.583105315696,
+          "path_loss_exponent": 1.0595076962928816,
+          "reference_distance_m": 1.0,
+          "rmse_db": 1.4866145289840804,
+          "r_squared": 0.7237471552766801
+        },
+        "new_minus_previous": {
+          "reference_rssi_dbm": 3.836746714157968,
+          "path_loss_exponent": 0.5495063144198256,
+          "rmse_db": 0.4112358744144977,
+          "r_squared": 0.15069864328784643
+        }
+      },
+      "preliminary_calibration_passed": true,
+      "failure_reason": null,
+      "accepted_fit": {
+        "reference_rssi_dbm": -81.74635860153803,
+        "path_loss_exponent": 1.609014010712707,
+        "reference_distance_m": 1.0,
+        "rmse_db": 1.8978504033985781,
+        "r_squared": 0.8744457985645265,
+        "point_count": 4,
+        "distinct_distance_count": 4
+      },
+      "unconstrained_diagnostic_fit": null
+    }
+  },
+  "accepted_anchor_ids": [
+    "DT_ANCHOR_01",
+    "DT_ANCHOR_02",
+    "DT_ANCHOR_04"
+  ],
+  "at_least_three_non_collinear_anchors_passed": true,
+  "all_four_anchors_passed": false
+}

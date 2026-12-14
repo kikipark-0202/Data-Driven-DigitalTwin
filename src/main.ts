@@ -1,15 +1,19 @@
 import '@fontsource-variable/inter'
 import '@fontsource/jetbrains-mono/latin-400.css'
 import './styles.css'
+import './ui/ble-map.css'
+import './ui/wearable-telemetry.css'
 import { createTwinSession } from './domain/twin.ts'
-import { TASK_IDS } from './domain/types.ts'
-import type { Mode, TaskId, TwinSession } from './domain/types.ts'
+import type { TwinSession, TwinSnapshot, WorkerEvent, WorkerSnapshot } from './domain/types.ts'
 import { createWorkspace } from './scene/workspace.ts'
 import { createDashboard, element } from './ui/dashboard.ts'
-import { bindSimulation } from './ui/simulation.ts'
+import { createBleMap } from './ui/ble-map.ts'
+import { createWearableTelemetry } from './ui/wearable-telemetry.ts'
+import type { TelemetrySnapshot } from './ui/wearable-telemetry.ts'
+import { createLivePositionAdapter, pollLivePositions } from './ui/live-position.ts'
 
-interface LiveInterface extends TwinSession {
-  setAssetModel(taskId: TaskId, url: string | null): Promise<boolean>
+interface LiveInterface extends Pick<TwinSession, 'subscribe' | 'updateWorker' | 'observeBlePosition' | 'observeFusedPosition'> {
+  getSnapshot(): WorkerSnapshot
 }
 
 declare global {
@@ -18,8 +22,10 @@ declare global {
   }
 }
 
-const sessions = { live: createTwinSession('live'), simulation: createTwinSession('simulation') }
-let mode: Mode = 'live'
+const liveSession = createTwinSession('live')
+let telemetry: TelemetrySnapshot | undefined
+const livePosition = createLivePositionAdapter(liveSession, render)
+const showLivePositions = pollLivePositions(`${import.meta.env.BASE_URL}api/positions`, livePosition)
 const status = element('map-status')
 let workspace: ReturnType<typeof createWorkspace> | undefined
 try {
@@ -34,28 +40,44 @@ try {
   ).forEach((control) => { control.disabled = true })
 }
 
+let sourceSnapshot: TwinSnapshot | undefined
+let workerSnapshot: WorkerSnapshot
+
+function getWorkerSnapshot(): WorkerSnapshot {
+  const source = liveSession.getSnapshot()
+  if (source !== sourceSnapshot) {
+    const { runId, mode, workers, events } = source
+    const workerEvents = sourceSnapshot?.events === events ? workerSnapshot.events :
+      Object.freeze(events.filter((event): event is WorkerEvent => !('taskId' in event)))
+    workerSnapshot = Object.freeze({ runId, mode, workers, events: workerEvents })
+    sourceSnapshot = source
+  }
+  return workerSnapshot
+}
+
+const { subscribe, updateWorker, observeBlePosition, observeFusedPosition } = liveSession
 window.digitalTwin = Object.freeze({
-  ...sessions.live,
-  setAssetModel: (taskId: TaskId, url: string | null) =>
-    workspace && TASK_IDS.includes(taskId) ? workspace.setAssetModel(taskId, url) : Promise.resolve(false),
+  getSnapshot: getWorkerSnapshot,
+  subscribe,
+  updateWorker,
+  observeBlePosition,
+  observeFusedPosition,
 })
 
-const renderDashboard = createDashboard((next) => {
-  if (next === mode) return
-  mode = next
-  render()
+const renderDashboard = createDashboard()
+const showWearableTelemetry = createWearableTelemetry((snapshot) => {
+  telemetry = snapshot
+  renderDashboard(getWorkerSnapshot(), livePosition.getView(), telemetry)
 })
-bindSimulation(sessions.simulation)
 
 function render() {
-  const snapshot = sessions[mode].getSnapshot()
-  renderDashboard(snapshot)
-  workspace?.render(snapshot)
+  const snapshot = getWorkerSnapshot()
+  const position = livePosition.getView()
+  renderDashboard(snapshot, position, telemetry)
+  workspace?.render(snapshot, position)
 }
 
-for (const session of Object.values(sessions)) {
-  session.subscribe(() => { if (sessions[mode] === session) render() })
-}
+liveSession.subscribe(render)
 render()
 
 const viewButtons = [...document.querySelectorAll<HTMLButtonElement>('.view-switch button')]
@@ -82,3 +104,9 @@ size.addEventListener('change', updateGrid)
 step.addEventListener('change', updateGrid)
 const trails = element<HTMLInputElement>('show-trails')
 trails.addEventListener('change', () => workspace?.setTrails(trails.checked))
+
+const bleMap = element('ble-data-map')
+const showBleMap = createBleMap()
+showWearableTelemetry(true)
+showLivePositions(true)
+new IntersectionObserver(([entry]) => showBleMap(entry.isIntersecting), { rootMargin: '0px 0px 160px 0px' }).observe(bleMap)

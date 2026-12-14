@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "status": "frozen_before_W05_W06",
+  "worker_id": "WORKER_A",
+  "bias_path": "reports/step-06-b1/candidate-gyro-bias.json",
+  "bias_sha256": "785b023854e2e15e34ab57c727ac11913215ff337c55f64853f8afbdd1de1a1a",
+  "ankle_baseline_sha256": "85b9b1da32b5dcb936ae674cdb99c6fa7b23a60a58e53f0b52e79c077922481f",
+  "imu_configuration": {
+    "accel_config": 16,
+    "gyro_config": 16,
+    "accel_full_scale_g": 8,
+    "gyro_full_scale_dps": 1000,
+    "accel_counts_per_g": 4096,
+    "gyro_counts_per_dps": 32.8
+  },
+  "evaluation_interval_ms": 250,
+  "config": {
+    "max_accel_magnitude_sd_g": 0.008,
+    "max_gyro_rms_dps": 6.0,
+    "window_ms": 1000,
+    "nominal_sample_period_ms": 10,
+    "min_sample_coverage": 0.65,
+    "max_sample_gap_ms": 200,
+    "max_sample_age_ms": 150,
+    "stationary_confirmation_ms": 250
+  },
+  "selection": {
+    "adjustment_evaluated": true,
+    "adjustment_selected": true,
+    "rule": "Pool usable fully stationary windows from the 20 s development recording and W01-R03. Raise each limit at most once to its P95 rounded upward by 0.001 g and 0.5 deg/s. Keep the original limits as floors. Select only if pooled stationary recall increases without increasing the fraction of walking windows declared stationary.",
+    "qualified_stationary_features": {
+      "sample_count": {
+        "windows_with_value": 144,
+        "min": 70.0,
+        "p01": 70.0,
+        "p50": 82.0,
+        "p90": 88.0,
+        "p95": 90.0,
+        "p99": 93.0,
+        "max": 94.0
+      },
+      "sample_coverage": {
+        "windows_with_value": 144,
+        "min": 0.7,
+        "p01": 0.7,
+        "p50": 0.82,
+        "p90": 0.88,
+        "p95": 0.9,
+        "p99": 0.93,
+        "max": 0.94
+      },
+      "max_sample_gap_ms": {
+        "windows_with_value": 144,
+        "min": 28.0,
+        "p01": 29.29,
+        "p50": 74.5,
+        "p90": 97.0,
+        "p95": 111.0,
+        "p99": 114.0,
+        "max": 114.0
+      },
+      "max_coverage_gap_ms": {
+        "windows_with_value": 144,
+        "min": 31.0,
+        "p01": 34.58,
+        "p50": 74.5,
+        "p90": 97.70000000000002,
+        "p95": 111.0,
+        "p99": 114.0,
+        "max": 147.0
+      },
+      "latest_sample_age_ms": {
+        "windows_with_value": 144,
+        "min": 1.0,
+        "p01": 1.0,
+        "p50": 8.0,
+        "p90": 37.70000000000002,
+        "p95": 48.849999999999994,
+        "p99": 67.0,
+        "max": 98.0
+      },
+      "accel_magnitude_sd_g": {
+        "windows_with_value": 144,
+        "min": 0.002130513874389876,
+        "p01": 0.0021915720014883486,
+        "p50": 0.0032053763715840264,
+        "p90": 0.0051992276932811094,
+        "p95": 0.007755337820404091,
+        "p99": 0.011686429597717138,
+        "max": 0.030673502432822485
+      },
+      "accel_magnitude_variance_g2": {
+        "windows_with_value": 144,
+        "min": 4.53908936896776e-06,
+        "p01": 4.803091122384554e-06,
+        "p50": 1.0274712222910267e-05,
+        "p90": 2.703328856477903e-05,
+        "p95": 6.027163946747827e-05,
+        "p99": 0.00013657266198868683,
+        "max": 0.0009408637514963668
+      },
+      "gyro_rms_dps": {
+        "windows_with_value": 144,
+        "min": 0.29773639024094134,
+        "p01": 0.32090173769472086,
+        "p50": 1.2725966418999328,
+        "p90": 4.263091092410038,
+        "p95": 5.893925163783475,
+        "p99": 7.401104159659519,
+        "max": 21.673020808802743
+      }
+    },
+    "candidate_config": {
+      "max_accel_magnitude_sd_g": 0.008,
+      "max_gyro_rms_dps": 6.0,
+      "window_ms": 1000,
+      "nominal_sample_period_ms": 10,
+      "min_sample_coverage": 0.65,
+      "max_sample_gap_ms": 200,
+      "max_sample_age_ms": 150,
+      "stationary_confirmation_ms": 250
+    },
+    "candidate_development_score": {
+      "windows": 195,
+      "confusion": {
+        "stationary": {
+          "1": 128,
+          "0": 17,
+          "null": 16
+        },
+        "non_stationary": {
+          "1": 0,
+          "0": 33,
+          "null": 1
+        }
+      },
+      "stationary_recall": 0.7950310559006211,
+      "non_stationary_detection_rate_during_walking": 0.9705882352941176,
+      "false_non_stationary_rate_during_stationary": 0.10559006211180125,
+      "false_stationary_rate_during_walking": 0.0,
+      "invalid_rate": 0.08717948717948718,
+      "invalid_reasons": {
+        "warming_up": 4,
+        "awaiting_stationary_confirmation": 3,
+        "insufficient_coverage": 7,
+        "stale_observations": 2,
+        "excessive_sample_gap": 1
+      }
+    },
+    "original_development_score": {
+      "windows": 195,
+      "confusion": {
+        "stationary": {
+          "1": 98,
+          "0": 48,
+          "null": 15
+        },
+        "non_stationary": {
+          "1": 0,
+          "0": 33,
+          "null": 1
+        }
+      },
+      "stationary_recall": 0.6086956521739131,
+      "non_stationary_detection_rate_during_walking": 0.9705882352941176,
+      "false_non_stationary_rate_during_stationary": 0.2981366459627329,
+      "false_stationary_rate_during_walking": 0.0,
+      "invalid_rate": 0.08205128205128205,
+      "invalid_reasons": {
+        "warming_up": 4,
+        "insufficient_coverage": 7,
+        "stale_observations": 2,
+        "excessive_sample_gap": 1,
+        "awaiting_stationary_confirmation": 2
+      }
+    }
+  },
+  "development_sources": [
+    {
+      "path": "captures/step-06-b1-stationary-20261214T180407+0900.jsonl",
+      "sha256": "9816ed47fa9a8b37e62b5a97e8ce1501e395c377bc8f6b1cab8a075918bdb221",
+      "worker_id": "WORKER_A",
+      "boot_id": "19fe19d19c4a",
+      "session_id": "19fe19d19c4a",
+      "imu_configuration": {
+        "accel_config": 16,
+        "gyro_config": 16,
+        "accel_full_scale_g": 8,
+        "gyro_full_scale_dps": 1000,
+        "accel_counts_per_g": 4096,
+        "gyro_counts_per_dps": 32.8
+      },
+      "valid_imu_samples": 1653,
+      "mqtt_packets": 194,
+      "imu_hz": 82.38579692798723,
+      "max_imu_gap_ms": 113,
+      "missing_imu_samples_by_sequence": 0,
+      "missing_mqtt_packets_by_sequence": 0,
+      "counter_increments": {
+        "imu_errors": 0,
+        "imu_missed": 353,
+        "imu_dropped": 0,
+        "ble_dropped": 0,
+        "mqtt_retries": 0
+      }
+    },
+    {
+      "trial": "W01",
+      "attempt": 3,
+      "path": "captures/step-06-b-W01-R03-20261214T180444+0900.jsonl",
+      "sha256": "a0e5d57b38315231e789b2cb19e9d849421987bfba582b4fa0b9e246d8ee1e0d",
+      "worker_id": "WORKER_A",
+      "boot_id": "19fe19d19c4a",
+      "session_id": "19fe19d19c4a",
+      "sample_count": 2464,
+      "mounting": "WORKER_A fixed at the ankle in the same position and USB orientation as the stationary range verification. Wide-range pilot: accelerometer \u00b18 g and gyroscope \u00b11000 deg/s.",
+      "start_xy_m": [
+        1,
+        1
+      ],
+      "end_xy_m": [
+        7,
+        1
+      ],
+      "annotation_method": "observer",
+      "ground_truth_intervals": [
+        {
+          "state": "STATIONARY",
+          "start_unix_ms": 1797239097893,
+          "end_unix_ms_exclusive": 1797239107893
+        },
+        {
+          "state": "WALKING",
+          "start_unix_ms": 1797239107893,
+          "end_unix_ms_exclusive": 1797239116409
+        },
+        {
+          "state": "STATIONARY",
+          "start_unix_ms": 1797239116409,
+          "end_unix_ms_exclusive": 1797239126409
+        }
+      ],
+      "median_arrival_minus_acquisition_ms": 951.0,
+      "imu_configuration": {
+        "accel_config": 16,
+        "gyro_config": 16,
+        "accel_full_scale_g": 8,
+        "gyro_full_scale_dps": 1000,
+        "accel_counts_per_g": 4096,
+        "gyro_counts_per_dps": 32.8
+      }
+    }
+  ]
+}

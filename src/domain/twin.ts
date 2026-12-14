@@ -1,11 +1,13 @@
 import { TASK_IDS, WORKER_IDS } from './types.ts'
 import type {
-  AssetPositionChange, AssetState, Mode, PhysicalPosition, PositionInput, PositionSample,
+  AssetPositionChange, AssetState, BlePositionObservation, FusedPositionObservation, Mode, PhysicalPosition, PositionInput, PositionSample,
   TaskId, TwinEvent, TwinSession, TwinSnapshot, WorkerId, WorkerState, WriteResult,
 } from './types.ts'
 
 type EventDetails =
   | { type: 'worker.placed' | 'worker.moved'; workerId: WorkerId; previous: PositionSample | null; current: PositionSample }
+  | { type: 'worker.position_observed'; workerId: WorkerId; current: BlePositionObservation }
+  | { type: 'worker.position_fused'; workerId: WorkerId; current: FusedPositionObservation }
   | { type: 'asset.placed' | 'asset.moved'; taskId: TaskId; assetId: AssetState['id']; previous: PositionSample | null; current: PositionSample }
 
 function readSample(input: PositionInput): PositionSample | null {
@@ -32,7 +34,8 @@ function makeRegistry<Id extends string, State>(ids: readonly Id[], create: (id:
 
 export function createTwinSession(mode: Mode, runId = crypto.randomUUID()): TwinSession {
   const workers = makeRegistry(WORKER_IDS, (id): WorkerState => Object.freeze({
-    id, position: null, trajectory: Object.freeze([]),
+    id, position: null, trajectory: Object.freeze([]), bleObservation: null, fusedObservation: null,
+    motionState: mode === 'live' ? 'UNKNOWN' : null,
   }))
   const assets = makeRegistry(TASK_IDS, (taskId): AssetState => Object.freeze({
     id: `asset-${taskId}`, taskId, position: null, history: Object.freeze([]),
@@ -75,6 +78,48 @@ export function createTwinSession(mode: Mode, runId = crypto.randomUUID()): Twin
     return publish({ ...snapshot, workers: Object.freeze({ ...snapshot.workers, [workerId]: nextWorker }) }, details)
   }
 
+  function observeBlePosition(workerId: WorkerId, input: BlePositionObservation): WriteResult {
+    if (!WORKER_IDS.includes(workerId)) return { ok: false, reason: 'unknown-id' }
+    const sample = readSample(input)
+    if (mode !== 'live' || !sample || input.valid !== true || !Number.isSafeInteger(input.evaluationTimestampMs)
+      || input.evaluationTimestampMs < Date.parse(sample.observedAt) || !Number.isFinite(input.freshUntilMs)
+      || input.freshUntilMs <= input.evaluationTimestampMs) return { ok: false, reason: 'invalid-input' }
+
+    const worker = snapshot.workers[workerId]
+    const previous = worker.bleObservation?.streamId === input.streamId ? worker.bleObservation : null
+    if (previous && (sample.observedAt < previous.observedAt
+      || input.evaluationTimestampMs < previous.evaluationTimestampMs)) return { ok: false, reason: 'stale' }
+    if (previous?.evaluationTimestampMs === input.evaluationTimestampMs && previous.model === input.model) {
+      return { ok: true, changed: false }
+    }
+
+    const observation = Object.freeze({
+      ...input, ...sample,
+      observationAgesMs: Object.freeze({ ...input.observationAgesMs }),
+      rangeResidualsM: Object.freeze({ ...input.rangeResidualsM }),
+    })
+    const nextWorker = Object.freeze({ ...worker, bleObservation: observation })
+    return publish({ ...snapshot, workers: Object.freeze({ ...snapshot.workers, [workerId]: nextWorker }) },
+      { type: 'worker.position_observed', workerId, current: observation })
+  }
+
+  function observeFusedPosition(workerId: WorkerId, input: FusedPositionObservation): WriteResult {
+    if (!WORKER_IDS.includes(workerId)) return { ok: false, reason: 'unknown-id' }
+    const sample = readSample(input)
+    if (mode !== 'live' || !sample || !input.streamId || !Number.isSafeInteger(input.updatedAtMs)
+      || input.updatedAtMs < Date.parse(sample.observedAt)) return { ok: false, reason: 'invalid-input' }
+    const worker = snapshot.workers[workerId]
+    const previous = worker.fusedObservation
+    if (previous?.streamId === input.streamId) {
+      if (input.updatedAtMs < previous.updatedAtMs || sample.observedAt < previous.observedAt) return { ok: false, reason: 'stale' }
+      if (input.updatedAtMs === previous.updatedAtMs) return { ok: true, changed: false }
+    }
+    const observation = Object.freeze({ ...input, ...sample })
+    const nextWorker = Object.freeze({ ...worker, fusedObservation: observation })
+    return publish({ ...snapshot, workers: Object.freeze({ ...snapshot.workers, [workerId]: nextWorker }) },
+      { type: 'worker.position_fused', workerId, current: observation })
+  }
+
   function writeAsset(taskId: TaskId, input: PositionInput, operation: 'create' | 'update'): WriteResult {
     if (!TASK_IDS.includes(taskId)) return { ok: false, reason: 'unknown-id' }
     const sample = readSample(input)
@@ -107,6 +152,8 @@ export function createTwinSession(mode: Mode, runId = crypto.randomUUID()): Twin
       return () => { listeners.delete(listener) }
     },
     updateWorker,
+    observeBlePosition,
+    observeFusedPosition,
     createAsset: (taskId, input) => writeAsset(taskId, input, 'create'),
     updateAsset: (taskId, input) => writeAsset(taskId, input, 'update'),
   }

@@ -13,7 +13,7 @@ Do not expand or modify the established experimental framework without explicit 
 - Three participants: Worker A, Worker B, and Worker C.
 - Four sequential tasks: Task 1 → Task 2 → Task 3 → Task 4.
 - Each participant independently repeats the entire sequence n times.
-- Each participant carries an ESP32-based wearable device with BLE, IMU, and a physical completion button.
+- Each participant carries an externally USB-powered ESP32-S3 wearable with an MPU6050 IMU, BLE scanning, and Wi-Fi/MQTT telemetry. Task completion will be inferred server-side from movement, dwell, and spatial transitions. [Wearable telemetry contract](firmware/wearable/README.md)
 - The system knows the task sequence and asset types but does not know the physical workstation locations.
 - Task completion events are combined with estimated worker positions to discover workstation locations.
 - After initial discovery, the physical Task 2 workstation is relocated.
@@ -106,25 +106,43 @@ Open the local address printed by Vite. `npm test` runs the state and coordinate
 
 For the GitHub Pages project URL, build with `npm run build -- --base=/Data-Driven-DigitalTwin/`. The publishing branch is `gh-pages`, with the contents of `dist/` at its root alongside an empty `.nojekyll` file. Rebuild and update that branch when publishing new changes.
 
-The Live workspace starts with three registered workers awaiting a position and four undiscovered task assets. **Orbit** supports left drag to rotate, right drag to pan and scroll to zoom. **Top** locks the camera overhead and supports left drag to pan. Use **Area** and **Spacing** to adjust the grid, and **Trajectories** to show or hide worker paths. The default area is 20 × 20 m with 1 m spacing, centered on the origin.
+GitHub Pages hosts the dashboard and 3D assets. Live BLE reception, wearable telemetry, and worker positioning require the local Mac receiver described below.
 
-**Simulation** opens a form for manual test coordinates. Select a worker or task, enter X and Y in meters, and submit. The action changes from **Place** to **Update** once the selected entity has a position. Two distinct positions for a worker produce a visible path. Switching modes preserves each mode's state and displays its own log. Reloading the page starts fresh in-memory sessions.
+The Live workspace starts with three registered workers awaiting a position. **Orbit** supports left drag to rotate, right drag to pan and scroll to zoom. **Top** locks the camera overhead and supports left drag to pan. Use **Area** and **Spacing** to adjust the grid, and **Trajectories** to show or hide worker paths. The default area is 20 × 20 m with 1 m spacing, centered on the origin.
+
+Operating Map opens directly in Live mode. Reloading the page starts a fresh in-memory session.
+
+### Live wearable telemetry
+
+With `paho-mqtt` 2.x installed for Python, point the local server at the directory containing the existing `mqtt_config.py`, `mqtt_config_local.py`, and TLS CA file named in the config.
+
+```sh
+npm run start:ble -- --mqtt-config-dir /path/to/esp32
+```
+
+Open the printed address to view **Operating Map**. Hover over or select a worker to see position status, the latest IMU readings, and four anchor RSSI values. A worker becomes stale after five seconds without a new packet. Anchor readings age out of the recent count after ten seconds. The loopback server subscribes to the existing telemetry topic over TLS and serves the latest observations at `/api/wearables`. External worker coordinates are accepted through `window.digitalTwin`.
+
+### Live BLE Data Map
+
+On the Mac with the BLE receiver, run `npm run start:ble` and open the printed address. Scroll below the operating event log to see the four anchors, RSSI history, and reception log in **BLE Data Map**. Live BLE reception is available when the site is served by the local Mac receiver. [Receiver setup](firmware/ble_anchor/README.md#live-data-map-on-macos)
 
 ### Source layout
 
 - `src/domain/` defines IDs, coordinates, session state and updates.
 - `src/scene/` renders the grid, camera, entity markers, trajectories and GLB models.
-- `src/ui/` binds the inventory, log and manual simulation controls.
+- `src/ui/` binds the inventory, event log, live positions, wearable telemetry and BLE view.
 - `src/main.ts` connects the application and exposes the browser input interface.
 - `tests/` exercises the coordinate mapping, state changes and mode isolation.
 
+Python tests run with `python3 -B -m unittest discover -s tools/ble-anchor-map -p 'test_*.py'`. Three replay tests require the original `calibration-R-P05.jsonl` and `step-06-b-W01-R03-*.jsonl` recordings under `captures/`. These recordings are kept locally. The replay tests skip when their recordings are unavailable.
+
 ### Design tokens
 
-Edit the YAML front matter in [DESIGN.md](DESIGN.md) to change the design system. Vite generates CSS variables for colors (`--color-*`), typography (`--type-*`), radii (`--radius-*`), spacing (`--space-*`), and components (`--component-*`). The 3D workspace reads its palette from the same stylesheet. The dev server reloads the page when DESIGN.md changes, starting a fresh session. The app bundles the document's Inter substitute and JetBrains Mono locally.
+The YAML front matter in [DESIGN.md](DESIGN.md) supplies Vite with colors, typography, radii, spacing, motion, and breakpoint tokens. The stylesheet uses them for the dashboard and provides chart colors and font fallbacks. The 3D workspace reads its palette from that stylesheet. Editing the document reloads the page in development and starts a fresh session. Inter and JetBrains Mono are bundled locally.
 
 ### External inputs
 
-External code on the page can supply positions in Live via `window.digitalTwin`. In a browser console, the following are example manual calls for acceptance testing. Run them after verifying the empty startup state.
+External code on the page can supply worker positions in Live via `window.digitalTwin`. Run this example in the browser console on a fresh page without a wearable feed.
 
 ```js
 const twin = window.digitalTwin
@@ -134,24 +152,16 @@ const at = (x, y, offset = 0) => ({
   observedAt: new Date(start + offset).toISOString(),
 })
 
-twin.updateWorker('worker-a', at(-3, 2))
-twin.updateWorker('worker-a', at(1.5, 4, 1))
-twin.createAsset('task-2', at(3, -2))
-twin.updateAsset('task-2', at(4, -3, 1))
-twin.getAsset('task-2')
+twin.updateWorker('worker-a', at(1, 0.6))
+twin.updateWorker('worker-a', at(3, 1.4, 1))
 twin.getSnapshot()
 ```
 
-The registered IDs are `worker-a` through `worker-c` and `task-1` through `task-4`. Each task has a stable asset ID such as `asset-task-2`. Positions are finite meter coordinates and observation times are ISO 8601 strings with a time zone. The renderer maps physical `(x, y)` to scene `(x, 0, y)`. The asset API requires a create call before updates and rejects duplicate creates. Read the current position and previous changes through `getAsset(taskId)`. The optional `subscribe(listener)` returns an unsubscribe function. Event records include the run ID, mode, observation timestamp and old/new positions for movement events.
-
-### GLB model replacement
-
-Call `await window.digitalTwin.setAssetModel('task-2', './models/task-2.glb')` with the URL of a GLB served by the app. This sets the renderer's visual for Task 2 in both modes. Author models with Y up, one unit per meter and the origin at the floor contact point. The method returns `true` after a successful load. A failed load leaves the placeholder visible. Pass `null` to restore the placeholder. The model and its placeholder use the same placement and stable asset ID.
+The registered IDs are `worker-a` through `worker-c`. Positions are finite meter coordinates and observation times are ISO 8601 strings with a time zone. The renderer maps physical `(x, y)` to scene `(x, 0, −y)`. `getSnapshot()` exposes worker positions and events. `subscribe(listener)` returns an unsubscribe function. Worker A uses the workshop bench GLB as its marker.
 
 ### Browser acceptance checks
 
-1. Open the app fresh. Verify that Live shows three awaiting workers, four undiscovered tasks, and only the grid and axes on the map.
+1. Open Operating Map. Verify that the Live workspace and its 3D background render. If the receiver is running, confirm that wearable telemetry and available positions appear.
 2. Orbit, pan, zoom, reset the camera, and switch to Top. Change spacing and area and confirm the grid changes.
-3. Run the external-input example. Confirm one Worker A with a visible path and one Task 2 at its final coordinate. Repeat `createAsset` for Task 2 and confirm it returns `already-placed`. Inspect `getAsset('task-2').history` and the event log for both asset positions.
-4. Switch to Simulation. Enter two distinct coordinates each for a worker and task. Verify the worker path, the asset's final position and the Simulation log labels. Switch to Live and confirm its earlier state and log are still visible.
-5. When a GLB is available, register it for a placed task. Confirm the model displays at the same position, moves with the task and returns to the placeholder when cleared.
+3. Run the external-input example and confirm the Worker A marker and its path. Inspect `getSnapshot().workers` and the worker events in the event log.
+4. Scroll to BLE Data Map below the event log, select an anchor filter, and return to the top of Operating Map. Verify that the same Live session, positions, and event log are still available.

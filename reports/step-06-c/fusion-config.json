@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "status": "frozen_before_step_06_c_validation",
+  "development_source": "captures/step-06-b-W01-R03-20261214T180444+0900.jsonl",
+  "development_sha256": "a0e5d57b38315231e789b2cb19e9d849421987bfba582b4fa0b9e246d8ee1e0d",
+  "input_hashes": {
+    "reports/step-06-b1/candidate-gyro-bias.json": "785b023854e2e15e34ab57c727ac11913215ff337c55f64853f8afbdd1de1a1a",
+    "reports/step-06-b2/binary-thresholds.json": "826532e7b4d4d5af95b6b8de054be3d5dae1542b1a7bf4c34e374f2fae5a6760",
+    "reports/step-03-e/candidate-calibration.json": "3d494f634a063cfc45f533f2bc6e4679b5be49aa9bccea15fc11ba0efaa7c099",
+    "tools/ble-anchor-map/workspace_bounds.json": "968825bd147ceaf81229e31b9b93e7726d13c2644ad181f905969a4ee1ba1d9e"
+  },
+  "imu_config": {
+    "max_accel_magnitude_sd_g": 0.008,
+    "max_gyro_rms_dps": 6.0,
+    "window_ms": 1000,
+    "nominal_sample_period_ms": 10,
+    "min_sample_coverage": 0.65,
+    "max_sample_gap_ms": 200,
+    "max_sample_age_ms": 150,
+    "stationary_confirmation_ms": 250
+  },
+  "ble_interval_ms": 1000,
+  "processing_delay_ms": 1250,
+  "development_receipt_minus_acquisition_p99_ms": 1153.699999999999,
+  "fusion_config": {
+    "max_speed_mps": 2.0,
+    "endpoint_window_ms": 1000,
+    "endpoint_max_correction_m": 1.0,
+    "imu_interval_ms": 250,
+    "ble_window_ms": 3000
+  }
+}

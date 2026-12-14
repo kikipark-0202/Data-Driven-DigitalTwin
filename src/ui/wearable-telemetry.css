@@ -1,0 +1,86 @@
+.worker-details {
+  position: fixed;
+  inset: auto;
+  width: min(28rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  padding: var(--space-scale-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--strong-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px rgb(6 8 9 / 16%);
+}
+.worker-details-heading, .telemetry-card-heading, .telemetry-rssi-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-base) var(--space-scale-2);
+}
+.worker-details-close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  margin-block: calc(-1 * var(--space-base));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.25rem;
+}
+.worker-details-close:hover { background: var(--surface-subtle); }
+.worker-position-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-base) var(--space-scale-3);
+  align-items: baseline;
+  margin-top: var(--space-scale-2);
+  font: var(--font-caption);
+}
+.worker-position-details dt { color: var(--text-secondary); }
+.worker-position-details dd { overflow-wrap: anywhere; }
+.worker-telemetry {
+  margin-top: var(--space-scale-3);
+  padding-top: var(--space-scale-3);
+  border-top: var(--hairline);
+}
+.worker-telemetry > h3 { margin: 0 0 var(--space-scale-2); font: var(--font-control-heading); }
+.telemetry-card {
+  min-width: 0;
+  padding: var(--space-scale-3);
+  border: var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+}
+.telemetry-card h4 { margin: 0; font: var(--font-mono); color: var(--color-text); }
+.telemetry-worker-state { color: var(--text-secondary); font: var(--font-caption); }
+.telemetry-worker-state[data-live='true'] {
+  color: var(--status-success);
+}
+.telemetry-imu {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-base) var(--space-scale-2);
+  align-items: baseline;
+  margin-top: var(--space-scale-3);
+}
+.telemetry-imu dt, .telemetry-rssi-heading, .telemetry-anchors dt { font: var(--font-caption); color: var(--text-secondary); }
+.telemetry-imu dd, .telemetry-anchors dd { font: var(--font-mono); color: var(--color-text); }
+.telemetry-imu dd { overflow-wrap: anywhere; }
+.telemetry-rssi-heading { margin-top: var(--space-scale-2); padding-top: var(--space-scale-2); border-top: var(--hairline); }
+.telemetry-anchors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-base);
+  margin-top: var(--space-base);
+}
+.telemetry-anchors > div { min-width: 0; }
+.telemetry-anchors dd { overflow-wrap: anywhere; }
+.telemetry-card [data-stale='true'] { color: var(--text-secondary); }
+.telemetry-note { margin-top: var(--space-base); color: var(--text-secondary); font: var(--font-caption); }
+.telemetry-session { overflow-wrap: anywhere; }

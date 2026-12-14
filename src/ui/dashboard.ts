@@ -1,5 +1,10 @@
-import { TASK_IDS, WORKER_IDS } from '../domain/types.ts'
-import type { Mode, PhysicalPosition, PositionSample, TwinEvent, TwinSnapshot } from '../domain/types.ts'
+import anchors from '../../tools/ble-anchor-map/anchor_config.json' with { type: 'json' }
+import { WORKER_IDS } from '../domain/types.ts'
+import type { PhysicalPosition, PositionSample, WorkerEvent, WorkerId, WorkerSnapshot } from '../domain/types.ts'
+import type { LivePositionView } from './live-position.ts'
+import { isTracking } from './wearable-telemetry.ts'
+import type { TelemetrySnapshot } from './wearable-telemetry.ts'
+import { createWorkerDetails } from './worker-details.ts'
 
 export function element<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id)
@@ -7,18 +12,31 @@ export function element<T extends HTMLElement>(id: string): T {
   return node as T
 }
 
-export function labelFor(id: string): string {
-  const suffix = id.slice(-1).toUpperCase()
-  return id.startsWith('worker-') ? `Worker ${suffix}` : `Task ${suffix}`
+function workerLabel(id: WorkerId): string {
+  return `Worker ${id.slice(-1).toUpperCase()}`
 }
 
 export function formatPosition({ x, y }: PhysicalPosition): string {
   return `(${x}, ${y}) m`
 }
 
-const clock = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
+function renderAnchorLocations(list: HTMLElement) {
+  for (const [id, { x_m: x, y_m: y }] of Object.entries(anchors)) {
+    const row = document.createElement('div')
+    const name = document.createElement('dt')
+    name.textContent = `Anchor ${id.slice(-2)}`
+    const coordinates = document.createElement('dd')
+    coordinates.className = 'anchor-coordinates'
+    coordinates.textContent = formatPosition({ x, y })
+    row.append(name, coordinates)
+    list.append(row)
+  }
+}
 
-function eventRow(event: TwinEvent): HTMLTableRowElement {
+const clock = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
+const trackingClock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium', hourCycle: 'h23' })
+
+function eventRow(event: WorkerEvent): HTMLTableRowElement {
   const row = document.createElement('tr')
   const observed = document.createElement('time')
   observed.dateTime = event.observedAt
@@ -27,94 +45,99 @@ function eventRow(event: TwinEvent): HTMLTableRowElement {
   row.insertCell().append(observed)
 
   const source = document.createElement('span')
-  source.className = event.mode === 'live' ? 'event-source' : 'event-source simulation-source'
-  source.textContent = event.mode === 'live' ? 'Live' : 'Simulation'
+  source.className = 'event-source'
+  source.textContent = 'Live'
   row.insertCell().append(source)
   const title = row.insertCell()
   const details = row.insertCell()
   if (event.type === 'system.ready') {
     title.textContent = 'System ready'
-    details.textContent = event.mode === 'live' ? 'Waiting for external coordinates' : 'Manual test inputs enabled'
+    details.textContent = 'Waiting for external coordinates'
     return row
   }
 
-  const id = 'workerId' in event ? event.workerId : event.taskId
-  title.textContent = `${labelFor(id)} ${event.type.endsWith('.placed') ? 'placed' : 'moved'}`
+  if (event.type === 'worker.position_observed' || event.type === 'worker.position_fused') {
+    title.textContent = `${workerLabel(event.workerId)} ${event.type === 'worker.position_fused' ? 'fused position updated' : 'BLE position observed'}`
+    details.textContent = formatPosition(event.current.position)
+    return row
+  }
+
+  title.textContent = `${workerLabel(event.workerId)} ${event.type === 'worker.placed' ? 'placed' : 'moved'}`
   const current = formatPosition(event.current.position)
   details.textContent = event.previous ? `${formatPosition(event.previous.position)} → ${current}` : current
   return row
 }
 
-function addInventoryRow(list: HTMLElement, id: string, worker: boolean) {
+function addWorkerRow(list: HTMLElement, id: WorkerId, details: ReturnType<typeof createWorkerDetails>) {
   const row = document.createElement('li')
   row.dataset.id = id
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'worker-toggle'
   const symbol = document.createElement('span')
-  symbol.className = worker ? 'entity-symbol' : 'entity-symbol asset'
+  symbol.className = 'entity-symbol'
   symbol.setAttribute('aria-hidden', 'true')
-  if (worker) symbol.textContent = id.slice(-1).toUpperCase()
+  symbol.textContent = id.slice(-1).toUpperCase()
 
   const copy = document.createElement('span')
   copy.className = 'entity-copy'
   const title = document.createElement('span')
   title.className = 'entity-name'
-  title.textContent = labelFor(id)
+  title.textContent = workerLabel(id)
   const state = document.createElement('span')
   state.className = 'entity-state'
+  const status = document.createElement('span')
+  const observed = document.createElement('time')
+  observed.hidden = true
+  state.append(status, observed)
   copy.append(title, state)
-  row.append(symbol, copy)
+  button.append(symbol, copy)
+  row.append(button)
   list.append(row)
 
-  return (sample: PositionSample | null, empty: string) => {
-    row.dataset.positioned = String(sample !== null)
-    state.textContent = sample ? formatPosition(sample.position) : empty
+  const wearableId = id.replace('-', '_').toUpperCase()
+  const updateDetails = details.bind(button, workerLabel(id), wearableId)
+
+  return (sample: PositionSample | null, live: LivePositionView | undefined, telemetry?: TelemetrySnapshot) => {
+    const worker = telemetry?.workers.find((item) => item.workerId === wearableId)
+    const tracking = isTracking(worker, telemetry)
+    row.dataset.tracking = String(tracking)
+    const stamp = live?.observedAt ?? sample?.observedAt ?? worker?.imu?.unix_ms ?? worker?.receivedAt
+    const at = stamp === undefined ? null : new Date(stamp)
+    status.textContent = tracking ? 'Tracking' : worker ? 'Last seen' : at ? 'Observed' : 'Awaiting data'
+    observed.hidden = !at
+    if (at) {
+      observed.dateTime = observed.title = at.toISOString()
+      observed.textContent = trackingClock.format(at)
+    }
+    updateDetails({ sample, live, worker, telemetry })
   }
 }
 
-export function createDashboard(onModeChange: (mode: Mode) => void) {
-  const root = document.querySelector<HTMLElement>('main')!
-  const sessionStatus = element('session-status')
-  const simulation = element('simulation')
-  const mapMode = element('map-mode')
+export function createDashboard() {
+  const coordinateReference = element('coordinate-reference')
   const workerCount = element('worker-count')
-  const assetCount = element('asset-count')
   const eventCount = element('event-count')
   const events = element('events')
   const workers = element('workers')
-  const assets = element('assets')
-  const workerRows = WORKER_IDS.map((id) => addInventoryRow(workers, id, true))
-  const assetRows = TASK_IDS.map((id) => addInventoryRow(assets, id, false))
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.mode-switch button')]
-  let previousEvents: TwinSnapshot['events'] | undefined
+  const details = createWorkerDetails(element('worker-details'))
+  const workerRows = WORKER_IDS.map((id) => addWorkerRow(workers, id, details))
+  renderAnchorLocations(element('anchor-locations'))
+  let previousEvents: WorkerSnapshot['events'] | undefined
 
-  for (const button of buttons) {
-    button.addEventListener('click', () => onModeChange(button.dataset.mode === 'simulation' ? 'simulation' : 'live'))
-  }
-
-  return (snapshot: TwinSnapshot) => {
-    const { mode, events: log } = snapshot
+  function render(snapshot: WorkerSnapshot, livePosition: LivePositionView, telemetry?: TelemetrySnapshot) {
+    const { events: log } = snapshot
     let positionedWorkers = 0
-    let placedAssets = 0
     WORKER_IDS.forEach((id, index) => {
-      const sample = snapshot.workers[id].position
-      workerRows[index](sample, 'Awaiting position')
+      const position = id === 'worker-a' ? livePosition : undefined
+      const sample = position?.sample ?? snapshot.workers[id].position
+      workerRows[index](sample, position, telemetry)
       if (sample) positionedWorkers++
     })
-    TASK_IDS.forEach((id, index) => {
-      const sample = snapshot.assets[id].position
-      assetRows[index](sample, mode === 'live' ? 'Undiscovered' : 'Unplaced')
-      if (sample) placedAssets++
-    })
 
-    const status = mode === 'simulation' ? 'Simulation session · Manual test inputs'
-      : positionedWorkers || placedAssets ? 'Live session · External coordinates displayed'
-      : 'Live session · Waiting for external coordinates'
-    if (sessionStatus.textContent !== status) sessionStatus.textContent = status
-    root.dataset.mode = mode
-    simulation.hidden = mode !== 'simulation'
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
-    mapMode.textContent = mode === 'live' ? 'Live' : 'Simulation'
+    const { minX, maxX, minY, maxY } = livePosition.workspaceBounds
+    coordinateReference.textContent = `Origin (${minX}, ${minY}) · Surveyed bounds X ${minX}–${maxX} m · Y ${minY}–${maxY} m`
     workerCount.textContent = `${positionedWorkers} / ${WORKER_IDS.length}`
-    assetCount.textContent = `${placedAssets} / ${TASK_IDS.length}`
 
     if (log !== previousEvents) {
       if (previousEvents && log[0] === previousEvents[0]) {
@@ -126,4 +149,6 @@ export function createDashboard(onModeChange: (mode: Mode) => void) {
       previousEvents = log
     }
   }
+
+  return render
 }
